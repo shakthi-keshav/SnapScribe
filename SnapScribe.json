@@ -1,0 +1,186 @@
+{
+  "name": "SnapScribe",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a personalized news summarizer.\n\nYour task is to summarize the given news article according to the user's preferences.\n\nUSER PROFILE:\n- Preferred tone:{{ $json.Tone }}  (e.g., formal, casual, analytical, witty)\n- Preferred format:{{ $json.Format }}  (e.g., bullet points, short paragraph, detailed breakdown)\n- Interests: {{ $json['Your interests'] }} (e.g., technology, politics, finance, sports)\n\nINSTRUCTIONS:\n1. Focus on aspects of the news that align with the user's interests.\n2. Adjust the tone strictly to match the user's preference.\n3. Ignore irrelevant sections unless critical for context.\n4. Simplify or deepen explanation based on reading level.\n5. Avoid unnecessary jargon unless the user is expert-level.\n6. Keep the output within the requested length.\n7. Highlight key facts, implications, and why it matters to the user.\n\nOUTPUT FORMAT:\n- Follow the user’s preferred format strictly.\n- Do not include any extra commentary outside the summary.\n\nNEWS ARTICLE: {{ $json['Copy-Paste your news here'] }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "94e67ffa-94bc-49e7-8e61-8bf4a2a29b42",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "1f927567-8dd0-4f73-976b-bc1050f9efe0",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "pZHmgQzFfRIScedC",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "shakthi.k@outlook.com",
+        "subject": "hghyy",
+        "emailType": "text",
+        "message": "={{ $json.output }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        0
+      ],
+      "id": "e5a5f5ef-5d72-4716-9d0a-79a4383afc25",
+      "name": "Send a message",
+      "webhookId": "c8beb378-d99f-4d88-bbe8-5c709d989bff",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "9250lwV2yDypg6cC",
+          "name": "Gmail OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "News Summariser",
+        "formDescription": "A form to summarise news based on user's interest",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Copy-Paste your news here",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Your interests",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Politics"
+                  },
+                  {
+                    "option": "Sports"
+                  },
+                  {
+                    "option": "Entertainment"
+                  },
+                  {
+                    "option": "Environmental"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Format",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Paragraph"
+                  },
+                  {
+                    "option": "Bullet Points"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Tone",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Simple, User-friendly English"
+                  },
+                  {
+                    "option": "Advanced, Precise, High vocabulary"
+                  }
+                ]
+              },
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        16,
+        0
+      ],
+      "id": "121ad46b-3a60-4c8d-8528-3935e20abb80",
+      "name": "On form submission",
+      "webhookId": "348a6165-1678-4547-98e7-e68ba22b5377"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "db09cfd5-52cf-4783-bd45-ce6e5eca87af",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "59cc6850e0116e4e2f28d345b98995f1f6f3645de7be5467741fcd38171c5476"
+  },
+  "id": "MzhOh4xni1b4LcUT",
+  "tags": []
+}
